@@ -1,4 +1,4 @@
-name: Build IPA
+name: Build FaceSwap IPA
 on:
   push:
   workflow_dispatch:
@@ -9,18 +9,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip & Install XcodeGen
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 1 -iname "*FaceSwap*.zip" | head -n 1)
           unzip -o "$ZIP_FILE" -d src
           brew install xcodegen
       - name: Build IPA
         working-directory: src
         run: |
           xcodegen generate
-          xcodebuild -project PromptBox.xcodeproj -scheme PromptBox -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES build
+          xcodebuild -project FaceSwapBox.xcodeproj -scheme FaceSwapBox -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES build
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/PromptBox.app Payload/
-          zip -r ../PromptBox-unsigned.ipa Payload
+          cp -r build/Build/Products/Release-iphoneos/FaceSwapBox.app Payload/
+          zip -r ../FaceSwapBox-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: PromptBox-IPA
-          path: PromptBox-unsigned.ipa
+          name: FaceSwapBox-IPA
+          path: FaceSwapBox-unsigned.ipa
